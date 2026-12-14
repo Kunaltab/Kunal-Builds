@@ -1,0 +1,406 @@
+import { adminUid, firebaseConfig } from "./firebase-config.js";
+
+const regions = new Map([
+  ["header", document.querySelector(".site-header")],
+  ...Array.from(document.querySelectorAll("main > section"), section => [
+    section.id || section.classList[0], section,
+  ]),
+  ["footer", document.querySelector(".site-footer")],
+].filter(([, element]) => element));
+
+const cards = ".work-item, .certificate-card";
+const tags = ".tag-list, .tool-chips";
+const photos = "img, .project-preview";
+const sdk = "https://www.gstatic.com/firebasejs/13.4.0";
+const maxRegionBytes = 900_000;
+const jpeg = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/;
+const dirty = new Set();
+let selectedLink;
+let editing = false;
+let busy = false;
+
+function button(label, action) {
+  const node = document.createElement("button");
+  node.type = "button";
+  node.textContent = label;
+  node.addEventListener("click", action);
+  return node;
+}
+
+function textEditor(text) {
+  const span = document.createElement("span");
+  span.dataset.adminText = "";
+  span.contentEditable = "plaintext-only";
+  span.textContent = text;
+  span.style.outline = "1px dashed currentColor";
+  return span;
+}
+
+function safeLink(value) {
+  try {
+    return ["http:", "https:", "mailto:", "tel:"].includes(
+      new URL(value, location.href).protocol,
+    );
+  } catch {
+    return false;
+  }
+}
+
+function controls(target, buttons) {
+  const group = document.createElement("div");
+  group.dataset.adminUi = "";
+  group.style.cssText = "display:flex;flex-wrap:wrap;gap:.35rem;margin:.35rem 0";
+  group.append(...buttons);
+  target.append(group);
+}
+
+function markDirty(element) {
+  for (const [id, region] of regions) {
+    if (region.contains(element)) dirty.add(id);
+  }
+}
+
+function decorate(region) {
+  const walker = document.createTreeWalker(region, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (node.data.trim() && !node.parentElement.closest(
+      "[data-admin-ui], [data-admin-text], script, style, svg, canvas, [aria-hidden=true]",
+    )) nodes.push(node);
+  }
+  for (const node of nodes) node.replaceWith(textEditor(node.data));
+
+  for (const card of region.querySelectorAll(cards)) {
+    controls(card, [
+      button("Copy card", () => {
+        const copy = card.cloneNode(true);
+        clean(copy);
+        copy.removeAttribute("id");
+        copy.querySelectorAll("[id]").forEach(node => node.removeAttribute("id"));
+        card.after(copy);
+        markDirty(copy);
+        decorate(copy);
+      }),
+      button("Delete card", () => {
+        if (!confirm("Delete this card?")) return;
+        markDirty(card);
+        card.remove();
+      }),
+    ]);
+  }
+  for (const list of region.querySelectorAll(tags)) {
+    for (const tag of list.children) {
+      if (!tag.matches("span")) continue;
+      const remove = button("×", () => {
+        markDirty(list);
+        tag.remove();
+      });
+      remove.dataset.adminUi = "";
+      remove.setAttribute("aria-label", "Remove tag");
+      tag.append(remove);
+    }
+    controls(list, [button("Add tag", () => {
+      const label = prompt("Tag text")?.trim();
+      if (!label) return;
+      const tag = document.createElement("span");
+      tag.append(textEditor(label));
+      const remove = button("×", () => {
+        markDirty(list);
+        tag.remove();
+      });
+      remove.dataset.adminUi = "";
+      remove.setAttribute("aria-label", "Remove tag");
+      tag.append(remove);
+      list.insertBefore(tag, list.lastElementChild);
+      markDirty(list);
+    })]);
+  }
+}
+
+function clean(region) {
+  region.querySelectorAll("[data-admin-ui]").forEach(node => node.remove());
+  region.querySelectorAll("[data-admin-text]").forEach(node => {
+    const text = node.textContent.replace(/\u00a0/g, " ");
+    const counter = node.parentElement.closest("[data-target], [data-count]");
+    if (counter) {
+      const attribute = counter.hasAttribute("data-target") ? "data-target" : "data-count";
+      if (text.trim() !== counter.textContent.trim() || node.dataset.adminChanged) {
+        counter.removeAttribute(attribute);
+      }
+    }
+    node.replaceWith(document.createTextNode(text));
+  });
+}
+
+async function resizePhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    let scale = Math.min(1, 1000 / Math.max(image.width, image.height));
+    for (let attempt = 0; attempt < 8; attempt++) {
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const data = canvas.toDataURL("image/jpeg", 0.78);
+      if (jpeg.test(data) && data.length <= 125_000) return data;
+      scale *= 0.75;
+    }
+    throw new Error("The photo could not be compressed.");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function start() {
+  if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !adminUid) return;
+  const [app, authApi, store, { default: purifier }] = await Promise.all([
+    import(`${sdk}/firebase-app.js`),
+    import(`${sdk}/firebase-auth.js`),
+    import(`${sdk}/firebase-firestore.js`),
+    import("https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.es.mjs"),
+  ]);
+  const firebase = app.initializeApp(firebaseConfig);
+  const auth = authApi.getAuth(firebase);
+  const db = store.getFirestore(firebase);
+  const collection = store.collection(db, "regions");
+
+  function sanitize(html) {
+    const fragment = purifier.sanitize(html, {
+      RETURN_DOM_FRAGMENT: true,
+      FORBID_TAGS: ["style", "form", "iframe", "object", "embed", "input"],
+      FORBID_ATTR: ["style", "srcset", "contenteditable"],
+    });
+    for (const image of fragment.querySelectorAll("img[src]")) {
+      const src = image.getAttribute("src");
+      if (!(jpeg.test(src) && src.length <= 125_000) && !/^[-\w./]+\.(jpg|jpeg|png|webp|svg)$/i.test(src)) {
+        image.removeAttribute("src");
+      }
+    }
+    return fragment;
+  }
+
+  let ready = false;
+  let loadTimer;
+  try {
+    const snapshot = await Promise.race([
+      store.getDocsFromServer(collection),
+      new Promise((_, reject) => {
+        loadTimer = setTimeout(() => reject(new Error("Connection timed out")), 4500);
+      }),
+    ]);
+    snapshot.forEach(entry => {
+      const region = regions.get(entry.id);
+      const { html } = entry.data();
+      if (region && typeof html === "string") region.replaceChildren(sanitize(html));
+    });
+    ready = true;
+  } catch (error) {
+    console.warn("Portfolio edits could not load.", error);
+  } finally {
+    clearTimeout(loadTimer);
+  }
+
+  const photoStyle = document.createElement("style");
+  photoStyle.textContent = ".project-preview > img { display:block; max-width:100%; height:auto; }";
+  document.head.append(photoStyle);
+
+  const footer = regions.get("footer");
+  const login = document.createElement("a");
+  login.href = "#admin-login";
+  login.textContent = "Admin login";
+  login.style.cssText = "font-size:.8rem;text-decoration:underline";
+  footer.after(login);
+  login.style.display = "block";
+  login.style.textAlign = "center";
+
+  const dialog = document.createElement("dialog");
+  dialog.id = "admin-login";
+  dialog.innerHTML = `
+    <form>
+      <p><label>Email <input type="email" name="email" autocomplete="username" required></label></p>
+      <p><label>Password <input type="password" name="password" autocomplete="current-password" required></label></p>
+      <p role="status"></p>
+      <button type="submit">Log in</button>
+    </form>`;
+  document.body.append(dialog);
+  const form = dialog.querySelector("form");
+  form.append(button("Cancel", () => dialog.close()));
+  login.addEventListener("click", event => {
+    event.preventDefault();
+    dialog.showModal();
+  });
+  dialog.addEventListener("close", () => {
+    form.reset();
+    form.querySelector("[role=status]").textContent = "";
+  });
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const submit = form.querySelector("[type=submit]");
+    submit.disabled = true;
+    try {
+      const result = await authApi.signInWithEmailAndPassword(
+        auth, form.elements.email.value.trim(), form.elements.password.value,
+      );
+      if (result.user.uid !== adminUid) {
+        await authApi.signOut(auth);
+        throw new Error("Wrong account");
+      }
+      dialog.close();
+    } catch {
+      form.querySelector("[role=status]").textContent = "Could not log in with those credentials.";
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  const toolbar = document.createElement("aside");
+  toolbar.hidden = true;
+  toolbar.setAttribute("aria-label", "Portfolio editor");
+  toolbar.style.cssText = "position:fixed;bottom:1rem;left:1rem;z-index:10001;padding:.7rem;background:#fff;color:#111;border:2px solid;max-width:calc(100% - 2rem)";
+  const status = document.createElement("div");
+  status.setAttribute("role", "status");
+  const link = button("Change link URL", () => {
+    const url = prompt("Link URL", selectedLink.getAttribute("href"));
+    if (url === null) return;
+    if (!url.trim() || !safeLink(url.trim())) {
+      status.textContent = "Enter a valid web, email, phone, or page link.";
+      return;
+    }
+    selectedLink.setAttribute("href", url.trim());
+    markDirty(selectedLink);
+  });
+  link.hidden = true;
+
+  const edit = button("Edit page", () => {
+    editing = true;
+    edit.hidden = true;
+    save.hidden = cancel.hidden = false;
+    status.textContent = "Click text or a photo to edit it. Select a link to change its URL.";
+    for (const region of regions.values()) decorate(region);
+  });
+
+  const cancel = button("Cancel edits", () => {
+    if (!busy && confirm("Discard your unsaved edits?")) location.reload();
+  });
+  const save = button("Save", async () => {
+    if (busy || auth.currentUser?.uid !== adminUid) return;
+    busy = true;
+    save.disabled = true;
+    for (const region of regions.values()) region.inert = true;
+    status.textContent = "Saving…";
+    try {
+      const batch = store.writeBatch(db);
+      for (const id of dirty) {
+        const copy = regions.get(id).cloneNode(true);
+        clean(copy);
+        copy.replaceChildren(sanitize(copy.innerHTML));
+        const html = copy.innerHTML;
+        if (new TextEncoder().encode(html).length > maxRegionBytes) {
+          throw new Error("A section has too many photos. Remove a photo card before saving.");
+        }
+        batch.set(store.doc(collection, id), { html });
+      }
+      if (dirty.size) await batch.commit();
+      location.reload();
+    } catch (error) {
+      status.textContent = error.message || "Save failed. Try again.";
+      busy = save.disabled = false;
+      for (const region of regions.values()) region.inert = false;
+    }
+  });
+  const logout = button("Log out", async () => {
+    if (busy || (editing && !confirm("Log out and discard your unsaved edits?"))) return;
+    await authApi.signOut(auth);
+    if (editing) location.reload();
+  });
+  save.hidden = cancel.hidden = true;
+  toolbar.append(edit, save, cancel, link, logout, status);
+  document.body.append(toolbar);
+
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.accept = "image/*";
+  picker.hidden = true;
+  document.body.append(picker);
+  let photo;
+  picker.addEventListener("change", async () => {
+    const file = picker.files[0];
+    picker.value = "";
+    if (!file || busy || !editing) return;
+    busy = save.disabled = true;
+    try {
+      const src = await resizePhoto(file);
+      if (!editing) return;
+      markDirty(photo);
+      if (photo.matches("img")) {
+        photo.src = src;
+      } else {
+        const image = document.createElement("img");
+        image.src = src;
+        image.alt = "";
+        image.width = 600;
+        photo.replaceChildren(image);
+      }
+      status.textContent = "Photo ready to save.";
+    } catch {
+      status.textContent = "Could not open that photo. Try a JPEG or PNG.";
+    } finally {
+      busy = save.disabled = false;
+    }
+  });
+
+  const isRegion = target => Array.from(regions.values()).some(region => region.contains(target));
+  document.addEventListener("click", event => {
+    if (busy || !editing || !isRegion(event.target) || event.target.closest("[data-admin-ui]")) return;
+    const target = event.target;
+    event.stopPropagation();
+    selectedLink = target.closest("a[href]");
+    link.hidden = !selectedLink;
+    if (selectedLink) event.preventDefault();
+    const image = target.closest(photos);
+    if (image && !busy) {
+      photo = image;
+      picker.click();
+    }
+    target.closest("[data-admin-text]")?.focus();
+  }, true);
+  document.addEventListener("input", event => {
+    if (editing && event.target.matches("[data-admin-text]")) {
+      event.target.dataset.adminChanged = "";
+      markDirty(event.target);
+    }
+  });
+  document.addEventListener("keydown", event => {
+    if (!editing || !event.target.matches("[data-admin-text]")) return;
+    event.stopPropagation();
+    if (event.key === "Enter") event.preventDefault();
+  }, true);
+
+  authApi.onAuthStateChanged(auth, user => {
+    const isAdmin = user?.uid === adminUid;
+    login.hidden = isAdmin;
+    login.style.display = isAdmin ? "none" : "block";
+    toolbar.hidden = !isAdmin;
+    edit.disabled = !ready;
+    if (!ready) status.textContent = "Could not load saved edits. Reload the page to try again.";
+    if (!isAdmin && editing) {
+      editing = false;
+      location.reload();
+    }
+  });
+}
+
+try {
+  await start();
+} catch (error) {
+  console.warn("The portfolio editor could not start.", error);
+} finally {
+  await import("./script.js");
+}
