@@ -14,6 +14,9 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
   </head>
   <body>
+    <div class="intro-screen" aria-hidden="true">
+      <canvas class="intro-particles"></canvas>
+    </div>
     <!-- Cursor glow effect -->
     <div class="cursor-glow" aria-hidden="true"></div>
     <div class="cursor-dot" aria-hidden="true"></div>
@@ -43,7 +46,7 @@
     </header>
 
     <main id="top">
-      <section class="hero intro-animate" aria-labelledby="hero-title">
+      <section class="hero" aria-labelledby="hero-title">
         <div class="hero-3d-grid" aria-hidden="true">
           <canvas class="hero-grid-canvas" id="heroGridCanvas"></canvas>
         </div>
@@ -550,7 +553,6 @@
       </section>
     </main>
 
-    <button class="intro-replay" type="button" aria-label="Replay intro animation">↻ Replay intro</button>
     <a class="back-to-top" href="#top" aria-label="Back to top">&uarr;</a>
 
     <footer class="site-footer">
@@ -578,14 +580,71 @@
       });
     </script>
     <script>
-      const introReplayButton = document.querySelector('.intro-replay');
-      const heroIntro = document.querySelector('.hero');
+      const introScreen = document.querySelector('.intro-screen');
+      const introCanvas = document.querySelector('.intro-particles');
+      const introContext = introCanvas?.getContext('2d');
+      const reduceIntroMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      introReplayButton?.addEventListener('click', () => {
-        heroIntro?.classList.remove('intro-animate');
-        void heroIntro?.offsetWidth;
-        heroIntro?.classList.add('intro-animate');
-      });
+      if (introScreen && introCanvas && introContext && !reduceIntroMotion) {
+        introScreen.classList.add('is-active');
+
+        let canvasWidth = 0;
+        let canvasHeight = 0;
+        let frameId = 0;
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        const particles = Array.from({ length: 105 }, () => ({
+          x: Math.random(),
+          y: Math.random(),
+          speed: 1.4 + Math.random() * 2.8,
+          drift: (Math.random() - 0.5) * 0.32,
+          radius: 1.1 + Math.random() * 2.1,
+          accent: Math.random() > 0.58
+        }));
+
+        const resizeIntroCanvas = () => {
+          canvasWidth = window.innerWidth;
+          canvasHeight = window.innerHeight;
+          introCanvas.width = Math.round(canvasWidth * pixelRatio);
+          introCanvas.height = Math.round(canvasHeight * pixelRatio);
+          introContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        };
+
+        const drawIntroParticles = () => {
+          introContext.clearRect(0, 0, canvasWidth, canvasHeight);
+          particles.forEach((particle) => {
+            particle.y -= particle.speed / canvasHeight;
+            particle.x += particle.drift / canvasWidth;
+            if (particle.y < -0.03) {
+              particle.y = 1 + Math.random() * 0.12;
+              particle.x = Math.random();
+            }
+
+            const x = particle.x * canvasWidth;
+            const y = particle.y * canvasHeight;
+            introContext.beginPath();
+            introContext.fillStyle = particle.accent ? '#e5b900' : '#22221f';
+            introContext.shadowColor = particle.accent ? 'rgba(255, 216, 61, .6)' : 'rgba(17, 17, 17, .22)';
+            introContext.shadowBlur = particle.accent ? 12 : 5;
+            introContext.arc(x, y, particle.radius, 0, Math.PI * 2);
+            introContext.fill();
+          });
+          introContext.shadowBlur = 0;
+          frameId = window.requestAnimationFrame(drawIntroParticles);
+        };
+
+        resizeIntroCanvas();
+        window.addEventListener('resize', resizeIntroCanvas, { passive: true });
+        drawIntroParticles();
+
+        window.setTimeout(() => {
+          introScreen.classList.add('is-leaving');
+          window.setTimeout(() => {
+            window.cancelAnimationFrame(frameId);
+            introScreen.classList.remove('is-active');
+            window.removeEventListener('resize', resizeIntroCanvas);
+          }, 720);
+        }, 1250);
+      }
     </script>
     <script type="module" src="edit.js"></script>
   </body>
