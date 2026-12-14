@@ -698,8 +698,10 @@
           }
 
           particles.forEach((particle) => {
-            const x = particle.centerX + (particle.headingX - particle.centerX) * travel;
-            const y = particle.centerY + (particle.headingY - particle.centerY) * travel;
+            const gatheredX = particle.x + (particle.centerX - particle.x) * gather;
+            const gatheredY = particle.y + (particle.centerY - particle.y) * gather;
+            const x = gatheredX + (particle.headingX - particle.centerX) * travel;
+            const y = gatheredY + (particle.headingY - particle.centerY) * travel;
             const radius = particle.radius * (1 - absorbProgress * 0.7);
             const path = particle.accent ? accentPath : inkPath;
             path.moveTo(x + radius, y);
