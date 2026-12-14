@@ -588,62 +588,129 @@
       if (introScreen && introCanvas && introContext && !reduceIntroMotion) {
         introScreen.classList.add('is-active');
 
-        let canvasWidth = 0;
-        let canvasHeight = 0;
+        let width = 0;
+        let height = 0;
         let frameId = 0;
+        let particles = [];
+        let targetCanvas;
+        let targetContext;
+        let textLines = [];
+        let font = '';
         const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-        const particles = Array.from({ length: 105 }, () => ({
-          x: Math.random(),
-          y: Math.random(),
-          speed: 1.4 + Math.random() * 2.8,
-          drift: (Math.random() - 0.5) * 0.32,
-          radius: 1.1 + Math.random() * 2.1,
-          accent: Math.random() > 0.58
-        }));
+        const startedAt = performance.now();
+        const gatherDuration = 1050;
+        const settleDuration = 480;
+        const mergeDuration = 430;
+        const liftDelay = gatherDuration + settleDuration + mergeDuration;
 
-        const resizeIntroCanvas = () => {
-          canvasWidth = window.innerWidth;
-          canvasHeight = window.innerHeight;
-          introCanvas.width = Math.round(canvasWidth * pixelRatio);
-          introCanvas.height = Math.round(canvasHeight * pixelRatio);
+        const buildNameTargets = () => {
+          width = window.innerWidth;
+          height = window.innerHeight;
+          introCanvas.width = Math.round(width * pixelRatio);
+          introCanvas.height = Math.round(height * pixelRatio);
+          introCanvas.style.width = width + 'px';
+          introCanvas.style.height = height + 'px';
           introContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+          targetCanvas = document.createElement('canvas');
+          targetCanvas.width = width;
+          targetCanvas.height = height;
+          targetContext = targetCanvas.getContext('2d', { willReadFrequently: true });
+
+          const mobile = width < 620;
+          textLines = mobile ? ['Kunal', 'Prajapati'] : ['Kunal Prajapati'];
+          const fontSize = mobile
+            ? Math.min(62, width * 0.145)
+            : Math.min(112, width * 0.095);
+          font = '900 ' + fontSize + 'px Inter, Arial, sans-serif';
+          targetContext.clearRect(0, 0, width, height);
+          targetContext.font = font;
+          targetContext.textAlign = 'center';
+          targetContext.textBaseline = 'middle';
+          targetContext.fillStyle = '#ffffff';
+
+          const lineGap = fontSize * 1.08;
+          const firstY = height / 2 - ((textLines.length - 1) * lineGap) / 2;
+          textLines.forEach((line, index) => {
+            targetContext.fillText(line, width / 2, firstY + index * lineGap, width * 0.9);
+          });
+
+          const image = targetContext.getImageData(0, 0, width, height);
+          const step = mobile ? 5 : 6;
+          const targets = [];
+          for (let y = 0; y < height; y += step) {
+            for (let x = 0; x < width; x += step) {
+              if (image.data[(y * width + x) * 4 + 3] > 100) {
+                targets.push({ x: x + Math.random() * 2, y: y + Math.random() * 2 });
+              }
+            }
+          }
+
+          particles = targets.map((target) => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            targetX: target.x,
+            targetY: target.y,
+            radius: 1.2 + Math.random() * 1.3,
+            accent: Math.random() > 0.77
+          }));
         };
 
-        const drawIntroParticles = () => {
-          introContext.clearRect(0, 0, canvasWidth, canvasHeight);
-          particles.forEach((particle) => {
-            particle.y -= particle.speed / canvasHeight;
-            particle.x += particle.drift / canvasWidth;
-            if (particle.y < -0.03) {
-              particle.y = 1 + Math.random() * 0.12;
-              particle.x = Math.random();
-            }
+        const easeOut = (value) => 1 - Math.pow(1 - value, 3);
 
-            const x = particle.x * canvasWidth;
-            const y = particle.y * canvasHeight;
+        const drawNameIntro = (now) => {
+          const elapsed = now - startedAt;
+          const gather = easeOut(Math.min(elapsed / gatherDuration, 1));
+          const merge = Math.min(Math.max((elapsed - gatherDuration - settleDuration) / mergeDuration, 0), 1);
+          const ink = getComputedStyle(document.body).getPropertyValue('--ink').trim() || '#111111';
+
+          introContext.clearRect(0, 0, width, height);
+          particles.forEach((particle, index) => {
+            const wander = (1 - gather) * 10;
+            const x = particle.x + (particle.targetX - particle.x) * gather + Math.sin(now / 230 + index) * wander;
+            const y = particle.y + (particle.targetY - particle.y) * gather + Math.cos(now / 270 + index) * wander;
+            const radius = particle.radius * (1 - merge * 0.8);
+            introContext.globalAlpha = 1 - merge;
             introContext.beginPath();
-            introContext.fillStyle = particle.accent ? '#e5b900' : '#22221f';
-            introContext.shadowColor = particle.accent ? 'rgba(255, 216, 61, .6)' : 'rgba(17, 17, 17, .22)';
-            introContext.shadowBlur = particle.accent ? 12 : 5;
-            introContext.arc(x, y, particle.radius, 0, Math.PI * 2);
+            introContext.fillStyle = particle.accent ? '#e5b900' : ink;
+            introContext.shadowColor = particle.accent ? 'rgba(255, 216, 61, .65)' : 'rgba(17, 17, 17, .2)';
+            introContext.shadowBlur = particle.accent ? 9 : 3;
+            introContext.arc(x, y, radius, 0, Math.PI * 2);
             introContext.fill();
           });
+
+          if (merge > 0) {
+            const solidAlpha = Math.min(merge * 1.18, 1);
+            const fontSize = parseFloat(font.match(/[0-9.]+px/)[0]);
+            const lineGap = fontSize * 1.08;
+            const firstY = height / 2 - ((textLines.length - 1) * lineGap) / 2;
+            introContext.globalAlpha = solidAlpha;
+            introContext.shadowBlur = 0;
+            introContext.fillStyle = ink;
+            introContext.font = font;
+            introContext.textAlign = 'center';
+            introContext.textBaseline = 'middle';
+            textLines.forEach((line, index) => {
+              introContext.fillText(line, width / 2, firstY + index * lineGap, width * 0.9);
+            });
+          }
+
+          introContext.globalAlpha = 1;
           introContext.shadowBlur = 0;
-          frameId = window.requestAnimationFrame(drawIntroParticles);
+          if (elapsed >= liftDelay) {
+            introScreen.classList.add('is-leaving');
+            window.setTimeout(() => {
+              window.cancelAnimationFrame(frameId);
+              introScreen.classList.remove('is-active');
+            }, 720);
+            return;
+          }
+          frameId = window.requestAnimationFrame(drawNameIntro);
         };
 
-        resizeIntroCanvas();
-        window.addEventListener('resize', resizeIntroCanvas, { passive: true });
-        drawIntroParticles();
-
-        window.setTimeout(() => {
-          introScreen.classList.add('is-leaving');
-          window.setTimeout(() => {
-            window.cancelAnimationFrame(frameId);
-            introScreen.classList.remove('is-active');
-            window.removeEventListener('resize', resizeIntroCanvas);
-          }, 720);
-        }, 1250);
+        buildNameTargets();
+        window.addEventListener('resize', buildNameTargets, { passive: true });
+        frameId = window.requestAnimationFrame(drawNameIntro);
       }
     </script>
     <script type="module" src="edit.js"></script>
