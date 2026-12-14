@@ -2107,3 +2107,16 @@ h2 {
     transform: none;
   }
 }
+
+
+/* Demo correction: remove the site's page-wide grid backdrop. */
+body {
+  background-image: none;
+  background-color: var(--paper);
+  background-size: auto;
+}
+
+[data-theme="dark"] body {
+  background-image: none;
+  background-color: var(--paper);
+}
