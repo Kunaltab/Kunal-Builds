@@ -43,7 +43,7 @@
     </header>
 
     <main id="top">
-      <section class="hero" aria-labelledby="hero-title">
+      <section class="hero intro-animate" aria-labelledby="hero-title">
         <div class="hero-3d-grid" aria-hidden="true">
           <canvas class="hero-grid-canvas" id="heroGridCanvas"></canvas>
         </div>
@@ -550,6 +550,7 @@
       </section>
     </main>
 
+    <button class="intro-replay" type="button" aria-label="Replay intro animation">↻ Replay intro</button>
     <a class="back-to-top" href="#top" aria-label="Back to top">&uarr;</a>
 
     <footer class="site-footer">
@@ -574,6 +575,16 @@
           menuToggle?.setAttribute('aria-label', 'Open menu');
           siteNavigation.classList.remove('is-open');
         });
+      });
+    </script>
+    <script>
+      const introReplayButton = document.querySelector('.intro-replay');
+      const heroIntro = document.querySelector('.hero');
+
+      introReplayButton?.addEventListener('click', () => {
+        heroIntro?.classList.remove('intro-animate');
+        void heroIntro?.offsetWidth;
+        heroIntro?.classList.add('intro-animate');
       });
     </script>
     <script type="module" src="edit.js"></script>

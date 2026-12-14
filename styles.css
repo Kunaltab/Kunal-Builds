@@ -1928,3 +1928,182 @@ h2 {
     gap: 8px;
   }
 }
+
+
+/* Isolated animation demo: faster intro, clear background, larger type */
+.hero-3d-grid {
+  display: none !important;
+}
+
+.hero {
+  isolation: isolate;
+}
+
+.hero::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  opacity: 0;
+  background-image:
+    linear-gradient(var(--accent) 0 0),
+    linear-gradient(var(--paper-strong) 0 0),
+    linear-gradient(var(--accent) 0 0),
+    linear-gradient(var(--paper-strong) 0 0),
+    linear-gradient(var(--accent) 0 0),
+    linear-gradient(var(--paper-strong) 0 0),
+    linear-gradient(var(--accent) 0 0),
+    linear-gradient(var(--paper-strong) 0 0),
+    linear-gradient(var(--accent) 0 0),
+    linear-gradient(var(--paper-strong) 0 0);
+  background-size: 7px 7px, 5px 5px, 6px 6px, 5px 5px, 8px 8px, 5px 5px, 6px 6px, 5px 5px, 7px 7px, 5px 5px;
+  background-position: 12% 82%, 22% 70%, 34% 92%, 47% 76%, 59% 88%, 68% 69%, 78% 91%, 86% 72%, 92% 84%, 54% 61%;
+  background-repeat: no-repeat;
+}
+
+.hero.intro-animate::before {
+  animation: intro-particle-burst 1.25s ease-out both;
+}
+
+.hero-inner > .location-label,
+.hero-inner > h1,
+.hero-inner > .hero-lede,
+.hero-inner > .hero-actions,
+.hero-inner > .metric-strip {
+  opacity: 1;
+  transform: none;
+}
+
+.hero.intro-animate .location-label {
+  animation: intro-rise 420ms cubic-bezier(.2,.75,.25,1) 30ms both;
+}
+
+.hero.intro-animate h1 {
+  animation: intro-rise 480ms cubic-bezier(.2,.75,.25,1) 90ms both;
+}
+
+.hero.intro-animate .hero-lede {
+  animation: intro-rise 480ms cubic-bezier(.2,.75,.25,1) 170ms both;
+}
+
+.hero.intro-animate .hero-actions {
+  animation: intro-rise 480ms cubic-bezier(.2,.75,.25,1) 250ms both;
+}
+
+.hero.intro-animate .metric-strip {
+  animation: intro-rise 480ms cubic-bezier(.2,.75,.25,1) 330ms both;
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes intro-particle-burst {
+  0% {
+    opacity: 0;
+    background-position: 12% 100%, 22% 108%, 34% 102%, 47% 110%, 59% 104%, 68% 107%, 78% 102%, 86% 109%, 92% 105%, 54% 112%;
+  }
+  22% {
+    opacity: .72;
+  }
+  100% {
+    opacity: 0;
+    background-position: 12% 5%, 22% -8%, 34% 12%, 47% -10%, 59% 4%, 68% -6%, 78% 9%, 86% -12%, 92% 0%, 54% -9%;
+  }
+}
+
+.hero h1 {
+  font-size: clamp(4.8rem, 13.2vw, 10rem);
+  line-height: .86;
+}
+
+.hero-lede {
+  max-width: 900px;
+  font-size: clamp(2.1rem, 4.5vw, 3.8rem);
+  line-height: 1.08;
+}
+
+.about-copy p,
+.work-copy > p:not(.project-meta):not(.project-subtitle),
+.cert-desc,
+.experience-card li,
+.rest-grid span {
+  font-size: 1.08em;
+}
+
+.intro-replay {
+  position: fixed;
+  z-index: 45;
+  left: clamp(14px, 3vw, 28px);
+  bottom: clamp(14px, 3vw, 28px);
+  padding: 9px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  background: var(--accent);
+  color: #111;
+  box-shadow: 3px 4px 0 var(--ink);
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.intro-replay:hover {
+  transform: translate(-1px, -2px);
+  box-shadow: 5px 6px 0 var(--ink);
+}
+
+@media (max-width: 768px) {
+  .hero h1 {
+    font-size: clamp(3.7rem, 13.5vw, 6.2rem);
+    line-height: .9;
+  }
+
+  .hero-lede {
+    font-size: clamp(1.8rem, 6vw, 2.8rem);
+    line-height: 1.12;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero h1 {
+    font-size: clamp(3.1rem, 15.5vw, 4.7rem);
+    line-height: .92;
+    letter-spacing: -.04em;
+  }
+
+  .hero h1 span {
+    white-space: normal;
+  }
+
+  .hero-lede {
+    font-size: clamp(1.65rem, 7.8vw, 2.3rem);
+    line-height: 1.14;
+  }
+
+  .intro-replay {
+    padding: 8px 11px;
+    font-size: .78rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero.intro-animate::before,
+  .hero.intro-animate .location-label,
+  .hero.intro-animate h1,
+  .hero.intro-animate .hero-lede,
+  .hero.intro-animate .hero-actions,
+  .hero.intro-animate .metric-strip {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}
