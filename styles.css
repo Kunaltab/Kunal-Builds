@@ -2034,7 +2034,7 @@ main,
   html.js-enabled body.intro-blurred main,
   html.js-enabled body.intro-blurred .site-footer,
   html.js-enabled body.intro-blurred .back-to-top {
-    filter: blur(0);
-    transition: none;
+    transition-duration: 1450ms !important;
+    transition-timing-function: cubic-bezier(.2,.75,.25,1) !important;
   }
 }
