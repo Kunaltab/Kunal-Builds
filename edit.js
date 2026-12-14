@@ -217,7 +217,7 @@ async function start() {
   login.textContent = "Admin login";
   login.setAttribute("aria-haspopup", "dialog");
   login.setAttribute("aria-controls", "admin-login");
-  login.style.cssText = "display:block;min-height:40px;margin:.75rem auto 1.5rem;padding:.5rem .9rem;border:2px solid #111;border-radius:999px;background:#ffd83d;color:#111;font:800 .8rem inherit;box-shadow:3px 3px 0 #111";
+  login.style.cssText = "display:block;min-height:40px;margin:.75rem auto 1.5rem;padding:.5rem .9rem;border:2px solid #111;border-radius:999px;background:#ffd83d;color:#111;font-family:inherit;font-size:.8rem;font-weight:800;box-shadow:3px 3px 0 #111";
   footer.after(login);
 
   const dialog = document.createElement("dialog");
