@@ -22,7 +22,7 @@
     <header class="site-header" aria-label="Primary">
       <a class="logo" href="#top" aria-label="Kunal Prajapati home">KP</a>
 
-      <nav class="nav-links" aria-label="Portfolio sections">
+      <nav class="nav-links" id="site-navigation" aria-label="Portfolio sections">
         <a href="#about">About</a>
         <a href="#skills">Skills</a>
         <a href="#experience">Experience</a>
@@ -36,6 +36,9 @@
           <span aria-hidden="true"></span>
         </button>
         <a class="resume-link" href="#contact">Resume PDF <span aria-hidden="true">&darr;</span></a>
+        <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-navigation">
+          <span></span><span></span><span></span>
+        </button>
       </div>
     </header>
 
@@ -554,6 +557,25 @@
       <p>Thanks for scrolling all the way down :)</p>
     </footer>
 
+    <script>
+      const menuToggle = document.querySelector('.menu-toggle');
+      const siteNavigation = document.querySelector('#site-navigation');
+
+      menuToggle?.addEventListener('click', () => {
+        const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+        menuToggle.setAttribute('aria-expanded', String(!isOpen));
+        menuToggle.setAttribute('aria-label', isOpen ? 'Open menu' : 'Close menu');
+        siteNavigation?.classList.toggle('is-open', !isOpen);
+      });
+
+      siteNavigation?.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+          menuToggle?.setAttribute('aria-expanded', 'false');
+          menuToggle?.setAttribute('aria-label', 'Open menu');
+          siteNavigation.classList.remove('is-open');
+        });
+      });
+    </script>
     <script type="module" src="edit.js"></script>
   </body>
 </html>
