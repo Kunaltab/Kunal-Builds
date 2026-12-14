@@ -2031,3 +2031,83 @@ html.js-enabled body.intro-blurred .intro-screen.is-active {
     transition-timing-function: cubic-bezier(.2,.75,.25,1) !important;
   }
 }
+
+
+/* Admin sign-in control and dialog. */
+.admin-login-button {
+  display: block;
+  margin: 1rem auto 2rem;
+  padding: .72rem 1.2rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--accent);
+  color: #111;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 800;
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.admin-login-button:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.admin-login-button:focus-visible,
+#admin-login button:focus-visible,
+#admin-login input:focus-visible {
+  outline: 3px solid var(--accent-deep);
+  outline-offset: 3px;
+}
+
+#admin-login {
+  width: min(420px, calc(100% - 2rem));
+  max-width: none;
+  padding: 1.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+#admin-login::backdrop {
+  background: rgba(17, 17, 17, .58);
+  backdrop-filter: blur(3px);
+}
+
+#admin-login form {
+  display: grid;
+  gap: 1rem;
+}
+
+#admin-login form p {
+  margin: 0;
+}
+
+#admin-login label {
+  display: grid;
+  gap: .4rem;
+  font-weight: 700;
+}
+
+#admin-login input {
+  width: 100%;
+  padding: .72rem .8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--paper-strong);
+  color: var(--ink);
+  font: inherit;
+}
+
+#admin-login button {
+  padding: .72rem 1rem;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #111;
+  font: inherit;
+  font-weight: 800;
+}
