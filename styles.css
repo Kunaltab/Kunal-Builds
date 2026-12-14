@@ -2025,3 +2025,43 @@ body {
     display: none;
   }
 }
+
+
+/* Keep the page blurred during particle assembly, then sharpen before the reveal. */
+body.intro-blurred .site-header,
+body.intro-blurred main,
+body.intro-blurred .site-footer,
+body.intro-blurred .back-to-top {
+  filter: blur(16px);
+}
+
+.site-header,
+main,
+.site-footer,
+.back-to-top {
+  filter: blur(0);
+  transition: filter 500ms cubic-bezier(.2,.75,.25,1);
+}
+
+.intro-screen.is-active .intro-particles {
+  animation: sharpen-particle-scene 1.5s cubic-bezier(.2,.75,.25,1) both;
+}
+
+@keyframes sharpen-particle-scene {
+  from { filter: blur(18px); }
+  to { filter: blur(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.intro-blurred .site-header,
+  body.intro-blurred main,
+  body.intro-blurred .site-footer,
+  body.intro-blurred .back-to-top {
+    filter: blur(0);
+  }
+
+  .intro-screen.is-active .intro-particles {
+    animation: none;
+    filter: none;
+  }
+}
