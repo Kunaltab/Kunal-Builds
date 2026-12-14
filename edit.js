@@ -212,13 +212,13 @@ async function start() {
   document.head.append(photoStyle);
 
   const footer = regions.get("footer");
-  const login = document.createElement("a");
-  login.href = "#admin-login";
+  const login = document.createElement("button");
+  login.type = "button";
+  login.className = "admin-login-button";
   login.textContent = "Admin login";
-  login.style.cssText = "font-size:.8rem;text-decoration:underline";
+  login.setAttribute("aria-haspopup", "dialog");
+  login.setAttribute("aria-controls", "admin-login");
   footer.after(login);
-  login.style.display = "block";
-  login.style.textAlign = "center";
 
   const dialog = document.createElement("dialog");
   dialog.id = "admin-login";
@@ -232,10 +232,7 @@ async function start() {
   document.body.append(dialog);
   const form = dialog.querySelector("form");
   form.append(button("Cancel", () => dialog.close()));
-  login.addEventListener("click", event => {
-    event.preventDefault();
-    dialog.showModal();
-  });
+  login.addEventListener("click", () => dialog.showModal());
   dialog.addEventListener("close", () => {
     form.reset();
     form.querySelector("[role=status]").textContent = "";
