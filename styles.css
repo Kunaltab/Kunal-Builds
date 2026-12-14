@@ -1930,7 +1930,7 @@ h2 {
 }
 
 
-/* Automatic dot intro: particles rise, then the cover lifts to reveal the page. */
+/* Stationary particle intro: the name moves from center into the hero heading. */
 body {
   background-image: none;
   background-color: var(--paper);
@@ -1965,24 +1965,33 @@ body {
   font-size: 1.08em;
 }
 
+html.js-enabled body.intro-blurred .site-header,
+html.js-enabled body.intro-blurred main,
+html.js-enabled body.intro-blurred .site-footer,
+html.js-enabled body.intro-blurred .back-to-top {
+  filter: blur(18px);
+}
+
+.site-header,
+main,
+.site-footer,
+.back-to-top {
+  filter: blur(0);
+  transition: filter 1450ms cubic-bezier(.2,.75,.25,1);
+}
+
 .intro-screen {
   position: fixed;
   inset: 0;
   z-index: 10000;
   display: none;
   overflow: hidden;
-  background: var(--paper);
+  background: transparent;
   pointer-events: none;
-  transform: translateY(0);
 }
 
 .intro-screen.is-active {
   display: block;
-}
-
-.intro-screen.is-leaving {
-  transform: translateY(-105%);
-  transition: transform 680ms cubic-bezier(.72, 0, .25, 1);
 }
 
 .intro-particles {
@@ -2021,47 +2030,11 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro-screen.is-active {
-    display: none;
-  }
-}
-
-
-/* Keep the page blurred during particle assembly, then sharpen before the reveal. */
-body.intro-blurred .site-header,
-body.intro-blurred main,
-body.intro-blurred .site-footer,
-body.intro-blurred .back-to-top {
-  filter: blur(16px);
-}
-
-.site-header,
-main,
-.site-footer,
-.back-to-top {
-  filter: blur(0);
-  transition: filter 500ms cubic-bezier(.2,.75,.25,1);
-}
-
-.intro-screen.is-active .intro-particles {
-  animation: sharpen-particle-scene 1.5s cubic-bezier(.2,.75,.25,1) both;
-}
-
-@keyframes sharpen-particle-scene {
-  from { filter: blur(18px); }
-  to { filter: blur(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body.intro-blurred .site-header,
-  body.intro-blurred main,
-  body.intro-blurred .site-footer,
-  body.intro-blurred .back-to-top {
+  html.js-enabled body.intro-blurred .site-header,
+  html.js-enabled body.intro-blurred main,
+  html.js-enabled body.intro-blurred .site-footer,
+  html.js-enabled body.intro-blurred .back-to-top {
     filter: blur(0);
-  }
-
-  .intro-screen.is-active .intro-particles {
-    animation: none;
-    filter: none;
+    transition: none;
   }
 }
