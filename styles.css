@@ -1971,12 +1971,29 @@ html.js-enabled body.intro-blurred .intro-screen.is-active {
 }
 
 .intro-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
   background: color-mix(in srgb, var(--paper) 8%, transparent);
   -webkit-backdrop-filter: blur(0);
   backdrop-filter: blur(0);
   transition:
     -webkit-backdrop-filter 1450ms cubic-bezier(.2,.75,.25,1),
-    backdrop-filter 1450ms cubic-bezier(.2,.75,.25,1);
+    backdrop-filter 1450ms cubic-bezier(.2,.75,.25,1),
+    opacity 220ms ease,
+    visibility 0s linear 220ms;
+}
+
+.intro-screen.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 @media (max-width: 768px) {
