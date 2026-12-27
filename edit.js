@@ -201,6 +201,39 @@ async function start() {
       const region = regions.get(entry.id);
       const { html } = entry.data();
       if (region && typeof html === "string") region.replaceChildren(sanitize(html));
+      // Update the previous toolbox grouping once while retaining other saved skills.
+      if (entry.id === "skills") {
+        const toolbox = region?.querySelector(".toolbox");
+        if (toolbox && !toolbox.dataset.toolboxVersion) {
+          const rows = [...toolbox.querySelectorAll(".tool-row")];
+          const languages = rows.find(row => /^(Languages|Programming Languages)$/i.test(row.querySelector("h3")?.textContent.trim()));
+          const databases = rows.find(row => /^(Databases|Databases & Querying)$/i.test(row.querySelector("h3")?.textContent.trim()));
+          function addSkill(row, name, icon) {
+            const chips = row?.querySelector(".tool-chips");
+            if (!chips || [...chips.children].some(chip => chip.textContent.trim() === name)) return;
+            const chip = document.createElement("span");
+            const glyph = document.createElement("i");
+            glyph.className = icon + " colored";
+            chip.append(glyph, " " + name);
+            chips.append(chip);
+          }
+          if (languages) {
+            languages.querySelector("h3").textContent = "Programming Languages";
+            for (const chip of languages.querySelectorAll(".tool-chips > span")) {
+              if (["JavaScript", "SQL"].includes(chip.textContent.trim())) chip.remove();
+            }
+            addSkill(languages, "C++", "devicon-cplusplus-plain");
+          }
+          if (databases) {
+            databases.querySelector("h3").textContent = "Databases & Querying";
+            addSkill(databases, "SQL", "devicon-azuresqldatabase-plain");
+            addSkill(databases, "MongoDB", "devicon-mongodb-plain");
+            addSkill(databases, "Redis", "devicon-redis-plain");
+            if (languages) languages.after(databases);
+          }
+          toolbox.dataset.toolboxVersion = "2026-12-27";
+        }
+      }
       // Upgrade the old project placeholders from the selected public GitHub repositories.
       if (entry.id === "work") {
         const title = region?.querySelector("#work-title");
