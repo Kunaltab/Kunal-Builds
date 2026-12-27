@@ -227,6 +227,44 @@ async function start() {
           }
         }
       }
+      // Migrate the original process placeholders to the user's achievements.
+      if (entry.id === "section" || entry.id === "rest-section") {
+        const heading = region?.querySelector("#rest-title");
+        const panel = region?.querySelector(".rest-grid article:nth-child(2)");
+        const panelHeading = panel?.querySelector("h3");
+        if (heading?.textContent.trim() === "Education & Process") heading.textContent = "Education & Achievements";
+        if (panelHeading?.textContent.trim() === "Process") panelHeading.textContent = "Achievements";
+        const replacements = [
+          [
+            "Ask",
+            "Clarify the business question and decision.",
+            "University Project Award",
+            "Won ₹10,000 for a university-level project at Lovely Professional University."
+          ],
+          [
+            "Prepare",
+            "Clean, combine, and validate the data.",
+            "Research Publication",
+            "Published a research paper on an AI-Enhanced Examination System."
+          ],
+          [
+            "Present",
+            "Show the insight in a way people can use.",
+            "Problem-Solving",
+            "Solved 100+ LeetCode problems, strengthening data structures, algorithms, SQL and analytical thinking."
+          ]
+        ];
+        for (const item of panel?.querySelectorAll("li") || []) {
+          const title = item.querySelector("strong");
+          const detail = item.querySelector("span");
+          const replacement = replacements.find(([oldTitle, oldDetail]) =>
+            title?.textContent.trim() === oldTitle && detail?.textContent.trim() === oldDetail);
+          if (replacement) {
+            title.textContent = replacement[2];
+            detail.textContent = replacement[3];
+          }
+        }
+      }
       // Migrate the old resume placeholder without overwriting a custom resume URL.
       if (entry.id === "header") {
         const resume = region?.querySelector(".resume-link");
