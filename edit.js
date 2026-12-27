@@ -237,12 +237,65 @@ async function start() {
       // Remove MySQL from the toolbox only, preserving project technology tags.
       if (entry.id === "skills") {
         const toolbox = region?.querySelector(".toolbox");
-        if (toolbox && toolbox.dataset.toolboxVersion !== "2026-12-27-v2") {
+        if (toolbox && (!toolbox.dataset.toolboxVersion || toolbox.dataset.toolboxVersion === "2026-12-27")) {
           const databases = [...toolbox.querySelectorAll(".tool-row")].find(row => /^(Databases|Databases & Querying)$/i.test(row.querySelector("h3")?.textContent.trim()));
           for (const chip of databases?.querySelectorAll(".tool-chips > span") || []) {
             if (chip.textContent.trim() === "MySQL") chip.remove();
           }
           toolbox.dataset.toolboxVersion = "2026-12-27-v2";
+        }
+      }
+      // Add the selected development tools to older saved workflow rows.
+      if (entry.id === "skills") {
+        const toolbox = region?.querySelector(".toolbox");
+        if (toolbox && (!toolbox.dataset.toolboxVersion || ["2026-12-27", "2026-12-27-v2"].includes(toolbox.dataset.toolboxVersion))) {
+          const row = [...toolbox.querySelectorAll(".tool-row")].find(row => row.querySelector("h3")?.textContent.trim() === "Workflow");
+          const chips = row?.querySelector(".tool-chips");
+          if (chips) {
+            const existing = name => [...chips.children].find(chip => chip.textContent.trim() === name);
+            const create = (name, icon) => {
+              const chip = document.createElement("span");
+              const glyph = document.createElement("i");
+              glyph.className = icon + " colored";
+              chip.append(glyph, " " + name);
+              return chip;
+            };
+            if (!existing("Git")) chips.insertBefore(create("Git", "devicon-git-plain"), existing("GitHub") || chips.firstChild);
+            const jupyter = existing("Jupyter");
+            if (jupyter && !existing("Jupyter Notebook")) jupyter.replaceWith(create("Jupyter Notebook", "devicon-jupyter-plain"));
+            else if (!existing("Jupyter Notebook")) chips.append(create("Jupyter Notebook", "devicon-jupyter-plain"));
+            if (!existing("VS Code")) {
+              const eda = [...chips.children].find(chip => chip.textContent.trim().startsWith("EDA"));
+              chips.insertBefore(create("VS Code", "devicon-vscode-plain"), eda || null);
+            }
+          }
+          toolbox.dataset.toolboxVersion = "2026-12-27-v3";
+        }
+      }
+      // Add the frameworks row to the saved toolbox once.
+      if (entry.id === "skills") {
+        const toolbox = region?.querySelector(".toolbox");
+        if (toolbox && toolbox.dataset.toolboxVersion !== "2026-12-27-v4") {
+          const rows = [...toolbox.querySelectorAll(".tool-row")];
+          if (!rows.some(row => row.querySelector("h3")?.textContent.trim() === "Frameworks & APIs")) {
+            const row = document.createElement("div");
+            row.className = "tool-row";
+            const heading = document.createElement("h3");
+            heading.textContent = "Frameworks & APIs";
+            const chips = document.createElement("div");
+            chips.className = "tool-chips";
+            for (const [name, icon] of [["Flask", "devicon-flask-original"], ["FastAPI", "devicon-fastapi-plain"], ["Streamlit", "devicon-streamlit-plain"]]) {
+              const chip = document.createElement("span");
+              const glyph = document.createElement("i");
+              glyph.className = icon + " colored";
+              chip.append(glyph, " " + name);
+              chips.append(chip);
+            }
+            row.append(heading, chips);
+            const workflow = rows.find(row => row.querySelector("h3")?.textContent.trim() === "Workflow");
+            toolbox.insertBefore(row, workflow || null);
+          }
+          toolbox.dataset.toolboxVersion = "2026-12-27-v4";
         }
       }
       // Upgrade the old project placeholders from the selected public GitHub repositories.
