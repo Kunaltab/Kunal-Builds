@@ -199,6 +199,15 @@ async function start() {
       const region = regions.get(entry.id);
       const { html } = entry.data();
       if (region && typeof html === "string") region.replaceChildren(sanitize(html));
+      // Migrate the old resume placeholder without overwriting a custom resume URL.
+      if (entry.id === "header") {
+        const resume = region?.querySelector(".resume-link");
+        if (resume?.getAttribute("href") === "#contact") resume.setAttribute("href", "Kunal_cv.pdf");
+        if (resume?.getAttribute("href") === "Kunal_cv.pdf") {
+          resume.setAttribute("target", "_blank");
+          resume.setAttribute("rel", "noopener noreferrer");
+        }
+      }
     });
     ready = true;
   } catch (error) {
