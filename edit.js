@@ -199,6 +199,34 @@ async function start() {
       const region = regions.get(entry.id);
       const { html } = entry.data();
       if (region && typeof html === "string") region.replaceChildren(sanitize(html));
+      // Replace only the original education placeholders in saved page content.
+      if (entry.id === "section" || entry.id === "rest-section") {
+        const education = region?.querySelector(".rest-grid article:first-child");
+        const replacements = [
+          [
+            "Data analysis and data science learning",
+            "Python, SQL, dashboards, and statistics foundations",
+            "Master of Computer Applications (MCA)",
+            "Lovely Professional University | 2023–2026 | CGPA: 7.89/10"
+          ],
+          [
+            "Portfolio practice",
+            "Business datasets, reporting flows, and dashboard design",
+            "Bachelor of Computer Applications (BCA)",
+            "Lovely Professional University | 2020–2023 | CGPA: 6.89/10"
+          ]
+        ];
+        for (const item of education?.querySelectorAll("li") || []) {
+          const title = item.querySelector("strong");
+          const detail = item.querySelector("span");
+          const replacement = replacements.find(([oldTitle, oldDetail]) =>
+            title?.textContent.trim() === oldTitle && detail?.textContent.trim() === oldDetail);
+          if (replacement) {
+            title.textContent = replacement[2];
+            detail.textContent = replacement[3];
+          }
+        }
+      }
       // Migrate the old resume placeholder without overwriting a custom resume URL.
       if (entry.id === "header") {
         const resume = region?.querySelector(".resume-link");
