@@ -2022,3 +2022,12 @@ h2 {
 @media (prefers-reduced-motion: reduce) {
   #work.project-carousel .work-list > .work-item.is-current-project { animation: none !important; transform: none !important; }
 }
+
+/* Compact slideshow layout; the full project list retains its original spacing. */
+#work.project-carousel .work-list > .work-item { padding: clamp(22px, 3vw, 34px) 0; }
+#work.project-carousel .work-copy { gap: 12px; }
+#work.project-carousel .work-copy h3 { font-size: clamp(1.9rem, 3.8vw, 3rem); line-height: 1.06; }
+#work.project-carousel .work-copy p:not(.project-meta):not(.project-subtitle) { font-size: 1rem; }
+@media (min-width: 1025px) {
+  #work.project-carousel .project-preview { min-height: 280px; }
+}
