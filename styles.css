@@ -2089,3 +2089,13 @@ h2 {
 @media (prefers-reduced-motion: reduce) {
   .greeting-cloud, .greeting-cloud.is-visible, .greeting-cloud.is-leaving { transform: none; }
 }
+
+/* Professional focus areas: keep longer labels comfortable on narrow cards. */
+.metric-strip[data-focus-areas] dt {
+  font-size: clamp(1.15rem, 2.3vw, 1.65rem);
+  overflow-wrap: anywhere;
+}
+.metric-strip[data-focus-areas] dd {
+  line-height: 1.35;
+  text-transform: none;
+}

@@ -201,6 +201,34 @@ async function start() {
       const region = regions.get(entry.id);
       const { html } = entry.data();
       if (region && typeof html === "string") region.replaceChildren(sanitize(html));
+      // Upgrade the original hero metrics without replacing custom admin content.
+      if (entry.id === "hero") {
+        const strip = region?.querySelector(".metric-strip");
+        const labels = [...(strip?.querySelectorAll("dd") || [])].map(node => node.textContent.trim().toLowerCase());
+        if (labels.join("|") === "analytics builds|core tools|workflow stages|open for work") {
+          const focusAreas = [["Analyze","Discover meaningful insights"],["Visualize","Communicate through data"],["Predict","Build intelligent models"],["Automate","Develop efficient solutions"]];
+          strip.replaceChildren(...focusAreas.map(([title, description]) => {
+            const cell = document.createElement("div");
+            const term = document.createElement("dt");
+            const detail = document.createElement("dd");
+            term.textContent = title;
+            detail.textContent = description;
+            cell.append(term, detail);
+            return cell;
+          }));
+          strip.dataset.focusAreas = "true";
+          strip.setAttribute("aria-label", "Professional focus areas");
+        }
+      }
+      // Remove only repeated About headings, preserving custom wording.
+      if (entry.id === "about") {
+        const headings = [...(region?.querySelectorAll("h2[id='about-title']") || [])];
+        const first = headings[0];
+        for (const duplicate of headings.slice(1)) {
+          if (duplicate.textContent.trim() === first.textContent.trim()) duplicate.remove();
+          else duplicate.removeAttribute("id");
+        }
+      }
       // Update the previous toolbox grouping once while retaining other saved skills.
       if (entry.id === "skills") {
         const toolbox = region?.querySelector(".toolbox");
