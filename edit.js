@@ -234,6 +234,17 @@ async function start() {
           toolbox.dataset.toolboxVersion = "2026-12-27";
         }
       }
+      // Remove MySQL from the toolbox only, preserving project technology tags.
+      if (entry.id === "skills") {
+        const toolbox = region?.querySelector(".toolbox");
+        if (toolbox && toolbox.dataset.toolboxVersion !== "2026-12-27-v2") {
+          const databases = [...toolbox.querySelectorAll(".tool-row")].find(row => /^(Databases|Databases & Querying)$/i.test(row.querySelector("h3")?.textContent.trim()));
+          for (const chip of databases?.querySelectorAll(".tool-chips > span") || []) {
+            if (chip.textContent.trim() === "MySQL") chip.remove();
+          }
+          toolbox.dataset.toolboxVersion = "2026-12-27-v2";
+        }
+      }
       // Upgrade the old project placeholders from the selected public GitHub repositories.
       if (entry.id === "work") {
         const title = region?.querySelector("#work-title");
