@@ -1972,6 +1972,7 @@ h2 {
   overflow: hidden;
   overflow: clip;
   padding: 0 6px 6px;
+  isolation: isolate;
 }
 #work.project-carousel .work-list > .work-item {
   grid-area: 1 / 1;
@@ -1988,29 +1989,64 @@ h2 {
   grid-template-columns: 1fr 0.9fr;
 }
 #work.project-carousel .work-item.reverse .project-preview { order: 0; }
-#work.project-carousel .work-list > .work-item.is-current-project {
+#work.project-carousel .work-list > .work-item.is-current-project,
+#work.project-carousel .work-list > .work-item.is-leaving-project {
   visibility: visible;
-  pointer-events: auto;
   opacity: 1;
-  animation: project-card-slide 5000ms linear both;
 }
-@keyframes project-card-slide {
-  0% { transform: translateX(105%); }
-  10%, 90% { transform: translateX(0); }
-  100% { transform: translateX(-105%); }
+#work.project-carousel .work-list > .work-item.is-current-project {
+  pointer-events: auto;
 }
-#work.project-carousel.project-carousel-paused .is-current-project,
-#work.project-carousel.project-carousel-away .is-current-project,
-#work.project-carousel .work-list:focus-within > .is-current-project {
+#work.project-carousel .work-list > .work-item.is-entering-project,
+#work.project-carousel .work-list > .work-item.is-leaving-project {
+  will-change: transform;
+  backface-visibility: hidden;
+  pointer-events: none;
+  animation-duration: 650ms;
+  animation-timing-function: cubic-bezier(.38,.03,.24,1);
+  animation-fill-mode: both;
+}
+#work.project-carousel .work-list > .is-entering-project {
+  animation-name: project-slide-in-right;
+}
+#work.project-carousel .work-list > .is-leaving-project {
+  animation-name: project-slide-out-left;
+}
+#work.project-carousel.project-carousel-backward .work-list > .is-entering-project {
+  animation-name: project-slide-in-left;
+}
+#work.project-carousel.project-carousel-backward .work-list > .is-leaving-project {
+  animation-name: project-slide-out-right;
+}
+@keyframes project-slide-in-right {
+  from { transform: translate3d(102%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes project-slide-out-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-102%, 0, 0); }
+}
+@keyframes project-slide-in-left {
+  from { transform: translate3d(-102%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+@keyframes project-slide-out-right {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(102%, 0, 0); }
+}
+/* Do not spend rendering time animating hidden previews, or while sliding. */
+#work.project-carousel .work-item:not(.is-current-project) .project-preview span,
+#work.project-carousel.project-carousel-away .project-preview span,
+#work.project-carousel.project-carousel-moving .project-preview span {
   animation-play-state: paused;
 }
-@media (hover: hover) {
-  #work.project-carousel .work-list:hover > .is-current-project { animation-play-state: paused; }
+#work.project-carousel.project-carousel-moving .project-preview {
+  transform: none !important;
+  transition: none;
+  box-shadow: var(--shadow);
 }
-#work.project-carousel.project-carousel-static .work-list > .work-item.is-current-project {
-  animation: none;
-  transform: none;
-}
+/* Hover and keyboard focus pause autoplay via JS after the current move,
+   never freezing a project halfway across the screen. */
 @media (max-width: 1024px) {
   #work.project-carousel .work-list > .work-item,
   #work.project-carousel .work-list > .work-item.reverse { grid-template-columns: minmax(0, 1fr); }
@@ -2020,7 +2056,8 @@ h2 {
   .project-view-controls .outline-link { flex: 1 1 auto; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #work.project-carousel .work-list > .work-item.is-current-project { animation: none !important; transform: none !important; }
+  #work.project-carousel .work-list > .is-entering-project,
+  #work.project-carousel .work-list > .is-leaving-project { animation: none !important; transform: none !important; }
 }
 
 /* Compact slideshow layout; the full project list retains its original spacing. */
