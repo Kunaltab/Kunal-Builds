@@ -1933,3 +1933,7 @@ h2 {
 #certificates.certificates-collapsed .certificates-grid > .certificate-card:nth-child(n+5) { display: none; }
 .certificates-more { display: flex; justify-content: center; margin-top: 28px; }
 .certificates-more .outline-link { cursor: pointer; font: inherit; }
+
+/* Clickable achievement heading */
+.achievement-link { text-decoration: underline; text-underline-offset: 3px; }
+.achievement-link:hover, .achievement-link:focus-visible { text-decoration-thickness: 2px; }

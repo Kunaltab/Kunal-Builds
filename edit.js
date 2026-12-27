@@ -277,6 +277,23 @@ async function start() {
           }
         }
       }
+      // Add the LeetCode link to older saved achievement content.
+      if (entry.id === "section" || entry.id === "rest-section") {
+        const titles = region?.querySelectorAll(".rest-grid article:nth-child(2) li strong") || [];
+        for (const title of titles) {
+          if (title.textContent.trim() !== "Problem-Solving") continue;
+          let link = title.querySelector("a");
+          if (!link) {
+            link = document.createElement("a");
+            link.href = "https://leetcode.com/u/kkunalll/";
+            link.textContent = title.textContent;
+            title.replaceChildren(link);
+          }
+          link.classList.add("achievement-link");
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+      }
       // Migrate the old resume placeholder without overwriting a custom resume URL.
       if (entry.id === "header") {
         const resume = region?.querySelector(".resume-link");
