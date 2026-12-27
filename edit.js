@@ -399,6 +399,7 @@ async function start() {
 
   const edit = button("Edit page", () => {
     editing = true;
+    document.dispatchEvent(new Event("portfolio:edit-start"));
     edit.hidden = true;
     save.hidden = cancel.hidden = false;
     status.textContent = "Click text or a photo to edit it. Select a link to change its URL.";

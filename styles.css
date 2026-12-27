@@ -1937,3 +1937,88 @@ h2 {
 /* Clickable achievement heading */
 .achievement-link { text-decoration: underline; text-underline-offset: 3px; }
 .achievement-link:hover, .achievement-link:focus-visible { text-decoration-thickness: 2px; }
+
+
+/* Horizontal project viewer: one card at a time, full list on demand. */
+.project-view-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 4px 0 18px;
+}
+.project-view-controls[hidden],
+.project-view-controls button[hidden] { display: none !important; }
+.project-view-controls button { cursor: pointer; margin: 0; }
+.project-view-controls .project-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--paper-strong);
+  font-weight: 850;
+}
+.project-view-controls .project-nav:hover,
+.project-view-controls .project-nav:focus-visible { background: var(--accent); color: #111; }
+#work.project-carousel .work-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  overflow: clip;
+  padding: 0 6px 6px;
+}
+#work.project-carousel .work-list > .work-item {
+  grid-area: 1 / 1;
+  min-width: 0;
+  align-self: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: none;
+  transition: none;
+  transition-delay: 0s;
+}
+#work.project-carousel .work-list > .work-item.reverse {
+  grid-template-columns: 1fr 0.9fr;
+}
+#work.project-carousel .work-item.reverse .project-preview { order: 0; }
+#work.project-carousel .work-list > .work-item.is-current-project {
+  visibility: visible;
+  pointer-events: auto;
+  opacity: 1;
+  animation: project-card-slide 5000ms linear both;
+}
+@keyframes project-card-slide {
+  0% { transform: translateX(105%); }
+  10%, 90% { transform: translateX(0); }
+  100% { transform: translateX(-105%); }
+}
+#work.project-carousel.project-carousel-paused .is-current-project,
+#work.project-carousel.project-carousel-away .is-current-project,
+#work.project-carousel .work-list:focus-within > .is-current-project {
+  animation-play-state: paused;
+}
+@media (hover: hover) {
+  #work.project-carousel .work-list:hover > .is-current-project { animation-play-state: paused; }
+}
+#work.project-carousel.project-carousel-static .work-list > .work-item.is-current-project {
+  animation: none;
+  transform: none;
+}
+@media (max-width: 1024px) {
+  #work.project-carousel .work-list > .work-item,
+  #work.project-carousel .work-list > .work-item.reverse { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .project-view-controls { justify-content: flex-start; }
+  .project-view-controls .outline-link { flex: 1 1 auto; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #work.project-carousel .work-list > .work-item.is-current-project { animation: none !important; transform: none !important; }
+}
