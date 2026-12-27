@@ -4,14 +4,12 @@
   if (!section) return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   let allMode = reduced.matches;
-  let paused = false;
   let editing = false;
-  let staticFrame = false;
   let active = 0;
   let list;
   let cards = [];
   let controls;
-  let previous, next, pause, all;
+  let previous, next, all;
   let observer;
   const createButton = (label, className, ariaLabel, handler) => {
     const button = document.createElement("button");
@@ -26,8 +24,7 @@
     if (!list) return;
     const carousel = !allMode && cards.length > 1 && !editing;
     section.classList.toggle("project-carousel", carousel);
-    section.classList.toggle("project-carousel-paused", paused);
-    section.classList.toggle("project-carousel-static", staticFrame || reduced.matches);
+    section.classList.toggle("project-carousel-static", reduced.matches);
     for (let i = 0; i < cards.length; i++) {
       cards[i].classList.toggle("is-current-project", carousel && i === active);
       cards[i].classList.add("is-revealed");
@@ -35,38 +32,27 @@
     if (!controls) return;
     controls.hidden = editing || cards.length < 2;
     previous.hidden = next.hidden = !carousel;
-    pause.hidden = !carousel || reduced.matches;
-    pause.textContent = paused ? "Play" : "Pause";
-    pause.setAttribute("aria-pressed", String(paused));
     all.textContent = carousel ? "All Projects" : "Slideshow";
     all.setAttribute("aria-expanded", String(!carousel));
   }
-  function go(direction, manual = false) {
+  function go(direction) {
     if (allMode || editing || cards.length < 2) return;
-    staticFrame = manual && (paused || reduced.matches);
     active = (active + direction + cards.length) % cards.length;
     render();
   }
   function setAllMode(value) {
     allMode = value;
-    staticFrame = false;
-    paused = false;
     render();
   }
   function mountControls() {
     controls = document.createElement("div");
     controls.className = "project-view-controls";
     controls.dataset.adminUi = "";
-    previous = createButton("←", "project-nav", "Previous project", () => go(-1, true));
-    next = createButton("→", "project-nav", "Next project", () => go(1, true));
-    pause = createButton("Pause", "project-nav", null, () => {
-      paused = !paused;
-      if (!paused) staticFrame = false;
-      render();
-    });
+    previous = createButton("←", "project-nav", "Previous project", () => go(-1));
+    next = createButton("→", "project-nav", "Next project", () => go(1));
     all = createButton("All Projects", "outline-link", null, () => setAllMode(!allMode));
     all.setAttribute("aria-controls", "project-list");
-    controls.append(previous, next, pause, all);
+    controls.append(previous, next, all);
     list.before(controls);
   }
   function sync() {
