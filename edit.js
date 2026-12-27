@@ -160,6 +160,7 @@ async function resizePhoto(file) {
 
 async function start() {
   const linkedInCertificates = document.querySelector("#certificates .certificates-grid")?.cloneNode(true);
+  const githubProjects = document.querySelector("#work .work-list")?.cloneNode(true);
   if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !adminUid) return;
   const [app, authApi, store, { default: purifier }] = await Promise.all([
     import(`${sdk}/firebase-app.js`),
@@ -200,6 +201,23 @@ async function start() {
       const region = regions.get(entry.id);
       const { html } = entry.data();
       if (region && typeof html === "string") region.replaceChildren(sanitize(html));
+      // Upgrade the old project placeholders from the selected public GitHub repositories.
+      if (entry.id === "work") {
+        const title = region?.querySelector("#work-title");
+        if (title?.textContent.trim() === "Four things worth opening") title.textContent = "Projects & Case Studies";
+        const subtitle = region?.querySelector(".section-subtitle");
+        if (subtitle?.textContent.trim() === "Focused analytics projects with clear questions, measured outputs, and clean presentation.") {
+          subtitle.textContent = "Hands-on projects in data analytics, machine learning, computer vision, full-stack development and SQL.";
+        }
+        const savedList = region?.querySelector(".work-list");
+        if (savedList && githubProjects && !savedList.dataset.githubProjects) {
+          savedList.replaceWith(githubProjects.cloneNode(true));
+        }
+        for (const link of region?.querySelectorAll(".work-copy a[href^='https://github.com/']") || []) {
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+      }
       // Upgrade the old certificate placeholders once; keep later admin edits.
       if (entry.id === "certificates") {
         const savedGrid = region?.querySelector(".certificates-grid");
