@@ -159,6 +159,7 @@ async function resizePhoto(file) {
 }
 
 async function start() {
+  const linkedInCertificates = document.querySelector("#certificates .certificates-grid")?.cloneNode(true);
   if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !adminUid) return;
   const [app, authApi, store, { default: purifier }] = await Promise.all([
     import(`${sdk}/firebase-app.js`),
@@ -199,6 +200,17 @@ async function start() {
       const region = regions.get(entry.id);
       const { html } = entry.data();
       if (region && typeof html === "string") region.replaceChildren(sanitize(html));
+      // Upgrade the old certificate placeholders once; keep later admin edits.
+      if (entry.id === "certificates") {
+        const savedGrid = region?.querySelector(".certificates-grid");
+        if (savedGrid && linkedInCertificates && !savedGrid.dataset.linkedinCertificates) {
+          savedGrid.replaceWith(linkedInCertificates.cloneNode(true));
+        }
+        for (const credential of region?.querySelectorAll(".cert-link[href^='https://']") || []) {
+          credential.setAttribute("target", "_blank");
+          credential.setAttribute("rel", "noopener noreferrer");
+        }
+      }
       // Replace only the original education placeholders in saved page content.
       if (entry.id === "section" || entry.id === "rest-section") {
         const education = region?.querySelector(".rest-grid article:first-child");

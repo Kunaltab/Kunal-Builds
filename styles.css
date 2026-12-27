@@ -1928,3 +1928,8 @@ h2 {
     gap: 8px;
   }
 }
+
+/* Certificate list expansion */
+#certificates.certificates-collapsed .certificates-grid > .certificate-card:nth-child(n+5) { display: none; }
+.certificates-more { display: flex; justify-content: center; margin-top: 28px; }
+.certificates-more .outline-link { cursor: pointer; font: inherit; }
