@@ -32,7 +32,7 @@
     }
     const toggle = wrapper.querySelector("button");
     const expanded = !section.classList.contains("certificates-collapsed");
-    const label = expanded ? "View Less" : "View More (" + (count - 4) + ")";
+    const label = expanded ? "View Less" : "Explore Credentials";
     if (toggle.textContent !== label) toggle.textContent = label;
     toggle.setAttribute("aria-expanded", String(expanded));
   }
