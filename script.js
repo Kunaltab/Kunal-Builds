@@ -452,7 +452,7 @@ if (counters.length > 0) {
    ========================================================= */
 const navLinks = [...document.querySelectorAll(".nav-links a[href^='#']")];
 const sections = navLinks
-  .map((link) => document.querySelector(link.getAttribute("href")))
+  .map((link) => document.getElementById(link.getAttribute("href").slice(1)))
   .filter(Boolean);
 
 const navObserver = new IntersectionObserver(

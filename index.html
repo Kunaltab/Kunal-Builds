@@ -673,27 +673,7 @@
       <p>Thanks for scrolling all the way down :)</p>
     </footer>
 
-    <script>
-      const menuToggle = document.querySelector('.menu-toggle');
-      const siteNavigation = document.querySelector('#site-navigation');
-
-      menuToggle?.addEventListener('click', () => {
-        const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
-        menuToggle.setAttribute('aria-expanded', String(!isOpen));
-        menuToggle.setAttribute('aria-label', isOpen ? 'Open menu' : 'Close menu');
-        siteNavigation?.classList.toggle('is-open', !isOpen);
-      });
-
-      siteNavigation?.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => {
-          menuToggle?.setAttribute('aria-expanded', 'false');
-          menuToggle?.setAttribute('aria-label', 'Open menu');
-          siteNavigation.classList.remove('is-open');
-        });
-      });
-    </script>
-    <script src="projects.js"></script>
-    <script src="certificates.js"></script>
+    <a class="admin-entry" href="admin.html">Admin login</a>
     <script src="greeting.js"></script>
     <script type="module" src="edit.js"></script>
   </body>

@@ -1,0 +1,39 @@
+* {box-sizing:border-box}
+body {margin:0;background:#f4f5ef;color:#18251e;font:16px/1.5 system-ui,sans-serif}
+form,#fields {background:white;border:1px solid #dee2db;border-radius:18px;padding:clamp(18px,4vw,42px)}
+form {width:min(430px,92%);margin:10vh auto;box-shadow:0 20px 60px #18302510}
+b {display:inline-block;background:#ccf582;color:#14281e;padding:8px 11px;border-radius:12px;letter-spacing:-1px}
+h1 {letter-spacing:-.05em;line-height:1.1;margin:24px 0 8px}
+p,small {color:#58675e}
+a {color:inherit;font-size:14px}
+button,input,textarea {font:inherit;border:1px solid #cdd6ce;padding:11px 14px;border-radius:9px;color:inherit;background:white}
+button {cursor:pointer;font-size:14px;font-weight:600}
+button:hover {border-color:#469665}
+button:disabled {opacity:.48;cursor:default}
+.primary {background:#195839;color:white;border-color:transparent}
+form button,input,textarea {width:100%;margin-top:6px}
+input,textarea {font-size:16px;font-weight:400;resize:vertical}
+:focus-visible {outline:3px solid #80c698}
+label {display:block;font-size:14px;font-weight:600;margin-bottom:20px}
+#studio:not([hidden]) {display:grid;grid-template-columns:250px 1fr}
+aside {position:sticky;top:0;height:100vh;overflow:auto;padding:24px 16px;background:#16291f;color:white}
+aside button,aside a {display:block;width:100%;background:none;border-color:transparent;text-align:left;padding:9px 12px}
+nav {margin:28px 0;border-block:1px solid #ffffff30;padding:14px 0}
+[aria-current=true] {background:#ccf582;color:#14281e}
+main {width:min(800px,94%);margin:0 auto 80px;min-width:0}
+header {position:sticky;top:0;background:#f4f5ef;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:20px 0 12px}
+header h1 {margin:0 auto 0 0;font-size:26px}
+small {width:100%;overflow-wrap:anywhere}
+img {display:block;max-width:100%;max-height:180px;border-radius:10px;margin:10px 0}
+#fields button {margin:0 8px 16px 0}
+h2 {border-top:1px solid #dee2db;padding-top:22px;font-size:20px}
+@media(max-width:760px){
+ #studio:not([hidden]) {display:block}
+ aside {height:auto;position:static;display:flex;align-items:center;flex-wrap:wrap;padding:12px}
+ aside button,aside a {width:auto;white-space:nowrap}
+ aside strong {margin-right:auto}
+ nav {order:3;width:100%;display:flex;overflow:auto;margin:10px 0 0;padding:6px 0}
+}
+.tag {display:inline-block;width:calc(100% - 126px);margin-right:10px}
+.tag + button {vertical-align:baseline}
+.certificate-hint {margin:-12px 0 12px;font-size:14px}

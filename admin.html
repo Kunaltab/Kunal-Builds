@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio studio · KP</title>
+<link rel="stylesheet" href="admin.css">
+<body>
+<form id="login">
+  <b>KP</b>
+  <h1>Portfolio studio</h1>
+  <p>Sign in to manage your website.</p>
+  <label>Email<input name="email" type="email" autocomplete="username" required></label>
+  <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="primary" disabled>Sign in</button>
+  <button type="button" id="recover" disabled>Forgot password?</button>
+  <p id="message" role="status">Connecting…</p>
+  <a href="./">← Back to portfolio</a>
+</form>
+<div id="studio" hidden>
+  <aside>
+    <strong><b>KP</b> Portfolio studio</strong>
+    <nav aria-label="Sections"></nav>
+    <a href="./" target="_blank" rel="noopener">View site ↗</a>
+    <button id="logout">Sign out</button>
+  </aside>
+  <main>
+    <header>
+      <h1 id="title"></h1>
+      <button id="discard">Discard</button>
+      <button class="primary" id="publish">Publish</button>
+      <small role="status" id="status"></small>
+    </header>
+    <div id="fields"></div>
+  </main>
+</div>
+<script type="module" src="admin.js"></script>
+</body></html>

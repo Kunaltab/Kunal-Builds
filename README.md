@@ -1,7 +1,6 @@
 # Kunal Prajapati — Portfolio
 
-Live site: [kunaltab.github.io/portfolio](kunalxyz.vercel.app/
-)
+Live site: [kunalxyz.vercel.app](https://kunalxyz.vercel.app/)
 
 Personal portfolio website built to showcase my data analytics work, dashboards, and technical projects. Designed with a custom Neo-Brutalist interface, light/dark themes, and interactive visual elements.
 
@@ -70,3 +69,31 @@ Then visit `http://localhost:8000` in your browser.
 - **LinkedIn:** [linkedin.com/in/kunaal17](https://www.linkedin.com/in/kunaal17)
 - **GitHub:** [@Kunaltab](https://github.com/Kunaltab)
 - **Email:** [kunalprajapati.works@outlook.com](mailto:kunalprajapati.works@outlook.com)
+
+## Portfolio dashboard
+
+Open `admin.html` through your website or the **Admin login** link below the footer.
+For local development, run `python3 -m http.server 8932 --bind 127.0.0.1` and
+visit http://127.0.0.1:8932/admin.html. Local previews use the configured Firebase
+project too. **Publish** writes to that project's public content.
+
+### Before launching
+
+1. In Firebase Authentication, enable Email/Password and check that your admin
+   user's UID matches `adminUid` in `firebase-config.js` and the UID in
+   `firestore.rules`. Manage passwords through Firebase Authentication.
+2. Check the default Firestore database. Publish the access rules in
+   `firestore.rules` for the regions collection, preserving any unrelated rules.
+   Anyone can read portfolio content. Only the configured UID should have write access.
+3. Deploy the static HTML, CSS, JavaScript and image files together to your static host.
+   There is no build step.
+
+Select a section and edit its fields. Changes stay in this tab until you publish
+all changed sections together or discard them. Duplicate a project or certificate
+to add an entry. At least one card stays as a template. Images are compressed to
+JPEG and stored with the section, up to 900 KB total per section. Use a hosted PDF
+link for the resume. Avoid editing the same section in two tabs because the last
+publish replaces that entire section.
+
+The public page uses the bundled HTML if Firebase fails or takes over five seconds.
+Published sections override their original HTML on subsequent successful loads.
