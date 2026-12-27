@@ -20,7 +20,7 @@
     <div class="cursor-shadow" aria-hidden="true"></div>
 
     <header class="site-header" aria-label="Primary">
-      <a class="logo" href="#top" aria-label="Kunal Prajapati home">KP</a>
+      <a class="logo" href="admin.html" aria-label="KP admin login" aria-haspopup="dialog">KP</a>
 
       <nav class="nav-links" id="site-navigation" aria-label="Portfolio sections">
         <a href="#about">About</a>
@@ -673,7 +673,10 @@
       <p>Thanks for scrolling all the way down :)</p>
     </footer>
 
-    <a class="admin-entry" href="admin.html">Admin login</a>
+    <dialog id="admin-login" aria-label="Admin login">
+      <button type="button" aria-label="Close login">×</button>
+      <iframe title="Admin login"></iframe>
+    </dialog>
     <script src="greeting.js"></script>
     <script type="module" src="edit.js"></script>
   </body>

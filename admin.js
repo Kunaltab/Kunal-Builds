@@ -227,7 +227,7 @@ function render() {
       return;
     }
     node.childNodes.forEach(visit);
-    if (node.matches("a:not(.cert-link)")) field("Destination", node.getAttribute("href"), value =>
+    if (node.matches("a:not(.cert-link, .logo)")) field("Destination", node.getAttribute("href"), value =>
       node.setAttribute("href", value.trim()));
   }
   visit(region);
@@ -268,6 +268,17 @@ $("#publish").onclick = async () => {
     lock(false,"Published. Open the site to see your updates.");
   } catch (error) { lock(false,error.message); }
 };
+
+const popup = window.parent !== window && location.search === "?popup"
+  && window.frameElement?.closest("#admin-login");
+if (popup) {
+  login.classList.add("popup");
+  login.querySelector("a").remove();
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") popup.close();
+  });
+  login.elements.email.focus();
+}
 
 async function start() {
   service = await connect();
@@ -320,6 +331,10 @@ async function start() {
       return;
     }
     recover.disabled = submit.disabled = true;
+    if (popup) {
+      window.parent.location.assign(new URL("admin.html", location.href).href);
+      return;
+    }
     message.textContent = "Loading portfolio…";
     try {
       const response = await fetch("./index.html",{cache:"no-store"});

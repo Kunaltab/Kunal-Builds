@@ -72,7 +72,7 @@ Then visit `http://localhost:8000` in your browser.
 
 ## Portfolio dashboard
 
-Open `admin.html` through your website or the **Admin login** link below the footer.
+Open `admin.html` through your website or the **KP** logo at the top left.
 For local development, run `python3 -m http.server 8932 --bind 127.0.0.1` and
 visit http://127.0.0.1:8932/admin.html. Local previews use the configured Firebase
 project too. **Publish** writes to that project's public content.

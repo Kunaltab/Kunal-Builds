@@ -1,5 +1,19 @@
 import { connect, sections } from "./portfolio.js";
 
+const dialog = document.querySelector("#admin-login");
+const frame = dialog.querySelector("iframe");
+document.addEventListener("click", event => {
+  if (!event.target.closest(".site-header .logo")) return;
+  event.preventDefault();
+  frame.src = "admin.html?popup";
+  dialog.showModal();
+});
+dialog.querySelector("button").onclick = () => dialog.close();
+dialog.onclick = event => {
+  if (event.target === dialog) dialog.close();
+};
+dialog.onclose = () => frame.removeAttribute("src");
+
 // Keep the bundled portfolio usable when Firebase is unreachable.
 try {
   const regions = sections(document);

@@ -2137,5 +2137,29 @@ h2 {
   text-transform: none;
 }
 
-.admin-entry { display:block; text-align:center; font-size:.8rem; padding:1rem; }
+#admin-login {
+  margin: auto;
+  padding: 0;
+  width: min(430px, 94vw);
+  border: 0;
+  border-radius: 18px;
+  background: white;
+  cursor: auto;
+}
+#admin-login::backdrop { background: rgb(10 20 16 / 60%); backdrop-filter: blur(4px); }
+#admin-login iframe { display: block; width: 100%; height: min(550px, 88dvh); border: 0; }
+#admin-login button {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: #f4f5ef;
+  color: #18251e;
+  font-size: 24px;
+  cursor: pointer;
+}
+body:has(#admin-login[open]) { overflow: hidden; }
 .project-preview > img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:2; background:#111; }

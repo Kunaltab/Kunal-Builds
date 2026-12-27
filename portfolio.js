@@ -46,6 +46,14 @@ export async function connect() {
       const region = regions.get(entry.id);
       const { html } = entry.data();
       if (region && typeof html === "string") region.replaceChildren(sanitize(html));
+      if (entry.id === "header") {
+        const logo = region?.querySelector(".logo");
+        if (logo) {
+          logo.setAttribute("href", "admin.html");
+          logo.setAttribute("aria-label", "KP admin login");
+          logo.setAttribute("aria-haspopup", "dialog");
+        }
+      }
       // Upgrade the original hero metrics without replacing custom admin content.
       if (entry.id === "hero") {
         const strip = region?.querySelector(".metric-strip");
