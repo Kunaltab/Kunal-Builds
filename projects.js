@@ -32,8 +32,6 @@
     if (!controls) return;
     controls.hidden = editing || cards.length < 2;
     previous.hidden = next.hidden = !carousel;
-    all.textContent = carousel ? "All Projects" : "Slideshow";
-    all.setAttribute("aria-expanded", String(!carousel));
   }
   function go(direction) {
     if (allMode || editing || cards.length < 2) return;
@@ -50,8 +48,13 @@
     controls.dataset.adminUi = "";
     previous = createButton("←", "project-nav", "Previous project", () => go(-1));
     next = createButton("→", "project-nav", "Next project", () => go(1));
-    all = createButton("All Projects", "outline-link", null, () => setAllMode(!allMode));
-    all.setAttribute("aria-controls", "project-list");
+    all = document.createElement("a");
+    all.className = "outline-link";
+    all.textContent = "All Projects";
+    all.href = "https://github.com/Kunaltab?tab=repositories";
+    all.target = "_blank";
+    all.rel = "noopener noreferrer";
+    all.style.margin = "0";
     controls.append(previous, next, all);
     list.before(controls);
   }
